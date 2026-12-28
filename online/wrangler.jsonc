@@ -2,5 +2,7 @@
   "name": "debt-ring",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "debt-ring.tanushree.me", "custom_domain": true }],
+  "workers_dev": true,
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/*.mp4"] }
 }
