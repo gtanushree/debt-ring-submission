@@ -1,7 +1,8 @@
 // From rupees to shapes: the ring, the letters, the timetable and the hands.
 // The one rule: thickness is rupees. Pink is debt, black is trust, and both use the same scale.
 
-const PINK = '#D60A69', INK = '#0F1519', PAPER = '#FFFFFF', GROUND = '#B2E2C9';
+// The colours themselves are in style.css, in the line that begins with :root.
+const PINK = 'var(--pink)', INK = 'var(--ink)', PAPER = 'var(--paper)', GROUND = 'var(--ground)';
 
 const HOLE = 130;      // the hole in the middle of the ring. The big ring is 840 units wide, with 0,0 in its middle
 const THICKEST = 260;  // the thickest side of any ring in this town
@@ -241,10 +242,11 @@ function drawRing(sides, place, marks = {}) {
 }
 const nameSize = name => Math.min(44, 330 / name.length); // a long name is smaller, so it stays between two sides
 const nameLook = shop => isDead(shop) ? { fill: GROUND, stroke: INK, width: 5 } : {}; // the name of a shop whose agent is dead is hollow
+const cut = text => text.length > 18 ? text.slice(0, 15).trim() + '…' : text; // smaller than this nobody could read it
 function drawName(shop, { x, y }, { under = {}, extra = {} }) {
   const name = short(shop), look = nameLook(shop);
   const below = isDead(shop) && under[shop] !== '' ? 'no answer' : under[shop];
-  const lines = [below === undefined ? shop.replace(name, '').trim() : below, extra[shop]].filter(Boolean);
+  const lines = [below === undefined ? cut(shop.replace(name, '').trim()) : below, extra[shop]].filter(Boolean);
   return [
     word(name, x, y + 6, nameSize(name), { stretch: '100%', ...look }),
     ...lines.map((text, i) => word(text, x, y + 34 + i * 26, Math.min(25, 330 / text.length), { stretch: '100%', weight: below ? 700 : 400 })),
@@ -261,7 +263,7 @@ function describeRing(sides) {
       : look === 'undecided'
       ? `an amount nobody has decided yet, ${guesses.map(money).join(' or ')}`
       : known;
-    return `${short(owes)} owes ${short(owed)} ${debt}, and they trust each other with ${money(ink)}.`;
+    return `${short(owes)} owes ${short(owed)} ${debt}. ${ink ? `They have finished deals worth ${money(ink)} together.` : 'They have finished no deal together.'}`;
   }).join(' ') + silent;
 }
 

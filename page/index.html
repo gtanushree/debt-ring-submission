@@ -10,8 +10,8 @@
 <body>
 <div id="app"><p class="opening">Opening Debt Ring. If nothing more appears, unpack the whole zip first.</p></div>
 
-<!-- What is on the page. Vue fills it: {{ words }} from story.js, v-if shows a part only when it has something to show,
-     v-for repeats a part, and a colon before a name (:style, :d) means that its value comes from story.js. -->
+<!-- What is on the page. Vue fills it with what page.js hands over. {{ words }} are always plain text, so HTML in a shop's name does nothing.
+     v-if shows a part only when it has something to show, v-for repeats a part, and a colon before a name (:style, :d) means that its value comes from page.js. -->
 <script type="text/x-template" id="page">
 <main v-if="page">
 <p class="unseen" role="status">{{ page.spoken }}</p>
@@ -29,7 +29,7 @@
 
   <!-- the top line: whose desk is this, or which attack -->
   <header>
-    <p class="name-of-page">Debt Ring</p>
+    <p class="name-of-page">Debt Ring <span>a social network for AI agents</span> <button class="line sound" @click="turnSound">{{ sound.isOn ? 'Sound on' : 'Sound off' }}</button></p>
     <nav :aria-label="page.tabsAre">
       <button v-for="tab in page.tabs" class="line" :class="{ chosen: tab.isOn }" :aria-pressed="tab.isOn" :disabled="page.isBusy" @click="tab.press">{{ tab.name }}</button>
     </nav>
@@ -46,12 +46,28 @@
     <p v-if="page.words.moral" class="moral">{{ page.words.moral }}</p>
   </section>
 
+  <!-- network: every member is an agent. Its profile is the slip that its owner signed, and a road is as thick as the deals behind it -->
+  <section v-if="page.show.network" class="network" :class="{ five: page.show.network.members.length === 5 }">
+    <div v-for="road in page.show.network.roads" class="way" :class="{ thin: road.isThin, apart: road.isApart }" :style="[road.look, { order: road.order }]">
+      <div class="road ink" role="img" :aria-label="road.label"><span class="rupees" :style="{ fontWeight: road.weight }">{{ road.amount }}</span></div>
+      <p v-if="road.remark" class="remark" :class="[road.isSteep ? 'right-of-road' : 'under-road', { rising: road.isRising }]"><svg viewBox="0 0 50 34" aria-hidden="true"><path d="M47 7C33 0 15 5 4 24M3 9L4 24L18 19"></path></svg>{{ road.remark }} <br>That is trust.</p>
+    </div>
+    <div v-for="member in page.show.network.members" class="member" :style="member.look">
+      <button class="paper" :class="{ speaks: member.isSpeaking }" :disabled="page.isBusy" @click="member.press">
+        <strong>{{ member.name }}</strong><span>{{ member.shop }}</span>
+        <span class="can"><b>Can</b> {{ member.can }}</span>
+        <span class="signs"><span><b>May</b> {{ member.may }}</span><span class="by"><span class="unseen">{{ member.signed }}</span><svg class="hand" :viewBox="member.hand.view" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path :d="member.hand.d" stroke-width="2.6"></path></svg><span>{{ member.day }}</span></span></span>
+      </button>
+      <p v-if="member.remark" class="remark" :class="{ over: member.isOver }"><svg viewBox="0 0 50 34" aria-hidden="true"><path d="M47 7C33 0 15 5 4 24M3 9L4 24L18 19"></path></svg>{{ member.remark }}</p>
+    </div>
+  </section>
+
   <!-- open: how much is saath hazaar? Each answer is a debt, drawn as thick as it is -->
   <section v-if="page.show.question" class="question">
-    <p class="ask">How much is <span class="held">{{ page.show.question.held }}</span> ?</p>
+    <p class="ask">How much is <span class="held">{{ page.show.question.held }}</span> ? <button v-if="page.show.notes.toHear" class="hear" @click="page.show.notes.say(page.show.notes.toHear)">Hear {{ page.show.notes.owner }} say it</button></p>
     <button v-for="choice in page.show.question.choices" class="answer-arrow" :aria-label="choice.label" :disabled="page.isBusy" :style="{ height: `calc(${choice.high} + ${choice.over})` }" @click="choice.press">
       <span class="nudge">
-        <svg :viewBox="choice.box" preserveAspectRatio="none" aria-hidden="true" :style="{ height: choice.high }"><path :d="choice.d" fill="#D60A69"></path></svg>
+        <svg :viewBox="choice.box" preserveAspectRatio="none" aria-hidden="true" :style="{ height: choice.high }"><path :d="choice.d" fill="var(--pink)"></path></svg>
         <span class="answer-words" :style="{ left: choice.left, bottom: choice.up, color: choice.color }"><span class="amount" :style="{ fontWeight: choice.weight }">{{ choice.amount }}</span><span class="who">{{ choice.who }}</span></span>
       </span>
     </button>
@@ -66,7 +82,8 @@
       <h1 class="says" :style="{ fontSize: page.show.letter.size }">{{ page.show.letter.says }}</h1>
       <div class="foot">
         <svg class="hand" :viewBox="page.show.letter.hand.view" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path :d="page.show.letter.hand.d" stroke-width="2.6"></path></svg>
-        <p><strong>{{ page.show.letter.key }}</strong><br><span class="digits">{{ page.show.letter.digits }}</span><br>{{ page.show.letter.when }}</p>
+        <p v-if="page.show.letter.isHeard" class="only-you">{{ page.show.letter.why }}</p>
+        <p v-else><strong>{{ page.show.letter.key }}</strong><br><span class="digits">{{ page.show.letter.digits }}</span><br>{{ page.show.letter.when }}</p>
       </div>
     </template>
     <div v-else class="sealed"><h1 class="says">{{ page.show.letter.says }}</h1><p>{{ page.show.letter.why }}</p></div>
@@ -75,31 +92,33 @@
   <!-- choice: under each ring, what we have seen a shop do, or what it says about itself -->
   <template v-if="page.show.choice">
     <template v-for="(offer, i) in page.show.choice.offers">
-      <p class="offer" :style="{ left: offer.left, '--i': i }"><strong>{{ offer.amount }}</strong><br>{{ offer.bills }}</p>
+      <p class="offer" :style="{ left: offer.amountLeft || offer.left, '--i': i }"><strong>{{ offer.amount }}</strong><br>{{ offer.bills }}</p>
       <section class="proof stack" :class="{ crowded: offer.isCrowded, alone: !page.show.choice.hasDeal }" :style="{ left: offer.left, '--i': i }">
         <div v-for="shop in offer.shops" class="shop">
           <p v-if="state.showsMore" class="claim"><strong>{{ shop.name }}</strong><br>{{ shop.claim }}</p>
           <div v-else class="bar" :class="{ thin: shop.isThin }"><div class="ink" :style="{ height: shop.high }"></div><p :style="{ color: shop.color }"><strong>{{ shop.name }}</strong><span>trusted with</span><span class="rupees" :style="{ fontWeight: shop.weight }">{{ shop.amount }}</span></p></div>
         </div>
-        <p v-if="offer.because" class="because">{{ offer.because }}</p>
+        <p v-if="offer.because" class="because" :class="{ 'of-chosen': offer.isChosen }">{{ offer.because }}</p>
       </section>
     </template>
     <p v-if="page.show.choice.hasDeal" class="proof-note"><strong>{{ state.showsMore ? 'What a shop says about itself is a claim.' : 'The black is proof: finished deals.' }}</strong><br>{{ state.showsMore ? page.show.choice.can : page.show.choice.more || 'What a shop says about itself is only a claim.' }}</p>
   </template>
 
-  <!-- argument: the papers, and what each one settles -->
+  <!-- argument: what the two agents write to each other, line by line, then the papers, and what each one settles -->
   <template v-if="page.show.argument">
-    <section class="slips stack">
+    <section class="talk">
+      <p v-for="line in page.show.argument.lines" :class="{ later: !line.isSaid }"><strong>{{ line.who }}</strong><span>{{ line.says }}</span></p>
+    </section>
+    <section v-if="page.show.argument.hasPapers" class="slips stack">
       <div v-for="slip in page.show.argument.slips" class="slip">
         <div class="sheet">
           <p class="title">{{ slip.title }}</p><p :class="{ small: slip.small }">{{ slip.body }}</p>
           <div class="signed"><svg class="hand" :viewBox="slip.hand.view" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path :d="slip.hand.d" stroke-width="2.8"></path></svg><p>{{ slip.owner }} signed,<br>{{ slip.signedBy }}</p></div>
         </div>
-        <p class="verdict">{{ slip.verdict }}</p>
-        <p class="why">Claude read it. {{ slip.why }}</p>
+        <template v-if="page.show.argument.isDecided"><p class="verdict">{{ slip.verdict }}</p><p class="why" :class="{ long: slip.why.length > 72 }">Claude read it. {{ slip.why }}</p></template>
       </div>
     </section>
-    <p class="checked" :class="{ long: page.show.argument.checked.length > 125 }">{{ page.show.argument.checked }}</p>
+    <p v-if="page.show.argument.isDecided" class="checked" :class="{ long: page.show.argument.checked.length > 125 }">{{ page.show.argument.checked }}</p>
   </template>
 
   <!-- owners: one large slip for the owner who is being asked -->
@@ -112,8 +131,7 @@
 
   <!-- done: the number that thins out as the debt goes -->
   <section v-if="page.show.done" class="done head">
-    <p class="gone" :style="{ fontSize: page.show.done.size, fontWeight: page.show.done.weight }">{{ page.show.done.gone }}</p>
-    <h1>{{ page.show.done.hasLanded ? 'of debt is gone.' : 'of debt' }}<template v-if="page.show.done.hasLanded"><br>Nobody paid<br>a rupee.</template></h1>
+    <h1><span class="gone" :style="{ fontSize: page.show.done.size, fontWeight: page.show.done.weight }">{{ page.show.done.gone }} </span>{{ page.show.done.hasLanded ? 'of debt is gone.' : 'of debt' }}<template v-if="page.show.done.hasLanded"><br>Nobody paid<br>a rupee.</template></h1>
     <p v-for="line in page.show.done.says">{{ line }}</p>
   </section>
 
@@ -196,12 +214,13 @@
     <template v-if="!page.isBusy">
       <button v-if="page.words.no" class="no" @click="page.words.no[1]">{{ page.words.no[0] }}</button>
       <button v-if="page.words.second" class="second" @click="page.words.second[1]">{{ page.words.second[0] }}</button>
+      <p v-if="page.words.beside" class="beside"><strong>{{ page.words.beside[0] }}</strong><br>{{ page.words.beside[1] }}</p>
     </template>
   </div>
 
-  <!-- the plug: a cable from the wall, and a button with pins -->
+  <!-- the plug: a cable from the wall, and a button with pins. Beside Yes and No the cable runs below them, and pressing the cable does nothing -->
   <div v-if="page.show.plug && !page.isBusy" class="press cable">
-    <button class="plug" @click="page.show.plug.press"><span class="nudge"><span class="cord behind"></span><span class="handle">{{ page.show.plug.says }}</span><svg class="pins" viewBox="0 0 24 58" aria-hidden="true"><path d="M0 14h24v7H0ZM0 37h24v7H0Z" :fill="INK"></path></svg></span></button>
+    <button class="plug" @click="page.show.plug.press"><span class="nudge"><svg v-if="state.stage === 'owners'" class="low-cord behind" viewBox="0 0 33 9" aria-hidden="true"><path d="M-200 7.5H27.4C31 7.5 29.6 2.9 33 2.9" fill="none" :stroke="INK" stroke-width="0.7"></path></svg><span v-else class="cord behind"></span><span class="handle">{{ page.show.plug.says }}</span><svg class="pins" viewBox="0 0 24 58" aria-hidden="true"><path d="M0 14h24v7H0ZM0 37h24v7H0Z" :fill="INK"></path></svg></span></button>
     <svg class="socket behind" viewBox="0 0 30 58" aria-hidden="true" :style="{ marginLeft: page.show.plug.gap }"><path d="M0 0H18C26 8 30 18 30 29S26 50 18 58H0V46H10V35H0V23H10V12H0Z" :fill="INK"></path></svg>
   </div>
 
@@ -209,7 +228,7 @@
   <template v-if="page.show.notes">
     <p class="cannot">{{ page.show.notes.unseen }}</p>
     <section class="notebook hers" :aria-label="page.show.notes.label" :style="{ clipPath: NOTEBOOK_EDGE }">
-      <p v-for="note in page.show.notes.lines"><span class="date">{{ note.date }}</span><span class="text"><span v-for="part in note.parts" :class="{ read: part.read, circled: part.ring }">{{ part.text }}<svg v-if="part.ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 3C30 -3 2 8 2 21S30 39 56 38S99 30 98 18S68 0 38 4" fill="none" :stroke="INK" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></span><strong v-if="note.answer" class="answer" :class="{ inline: note.isLong }">{{ note.answer }}</strong></span></p>
+      <p v-for="note in page.show.notes.lines"><span class="date">{{ note.date }}</span><span class="text"><component v-for="part in note.parts" :is="part.ring && note.isHeard ? 'button' : 'span'" :class="{ read: part.read, circled: part.ring }" :aria-label="part.ring && note.isHeard ? `Hear ${page.show.notes.owner} say: ${part.text}` : null" @click="part.ring && note.isHeard && page.show.notes.say(note)">{{ part.text }}<svg v-if="part.ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 3C30 -3 2 8 2 21S30 39 56 38S99 30 98 18S68 0 38 4" fill="none" :stroke="INK" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></component><strong v-if="note.answer" class="answer" :class="{ inline: note.isLong }">{{ note.answer }}</strong></span></p>
     </section>
   </template>
 
@@ -240,7 +259,7 @@
 
   <!-- the one honest line -->
   <footer>
-    <p>{{ page.honest }}</p>
+    <p>{{ page.honest }} <button v-if="page.runLive" class="line" :disabled="page.isBusy" @click="page.runLive">Run it live</button></p>
     <button v-for="[name, press] in page.links" class="line" :disabled="page.isBusy" @click="press">{{ name }}</button>
   </footer>
 </div>
@@ -250,8 +269,14 @@
 <script src="vue.js"></script>
 <script src="recording.js"></script>
 <script src="facts.js"></script>
+<script src="voices/list.js"></script>
+<script src="sound.js"></script>
 <script src="desks.js"></script>
 <script src="ring.js"></script>
-<script src="story.js"></script>
+<script src="steps.js"></script>
+<script src="pictures.js"></script>
+<script src="beside.js"></script>
+<script src="moments.js"></script>
+<script src="page.js"></script>
 </body>
 </html>

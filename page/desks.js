@@ -27,10 +27,11 @@ function beforeSearch() {
   const { moments } = facts.run;
   return moments[moments.indexOf(lastSearch()) - 1] || newest();
 }
-// The deal the last search ended with. There is none if the search failed.
+// The deal we talk about: the newest one. If the last search failed, an older deal only counts while it is open, or when it is done.
 function dealOf(moment) {
-  const search = lastSearch();
-  return search && !search.refused ? moment.desks[home()].deals.at(-1) : undefined;
+  const search = lastSearch(), deal = moment.desks[home()].deals.at(-1);
+  if (!search || !deal) return undefined;
+  return !search.refused || ['open', 'done'].includes(deal.state) ? deal : undefined;
 }
 const offers = () => lastSearch() ? lastSearch().desks[home()].offers : [];
 
@@ -68,6 +69,7 @@ function readSide(view, moment, diary, owes, owed) {
     return least ? { ...side, pink: least, look: 'at least' } : { ...side, ink: 0, look: 'missing' };
   }
   const desk = moment.desks[isOurs ? view : folderOf(owes)];
+  if (desk.trouble) return { ...side, ink: 0, look: 'missing' }; // its notes were not read, so nobody knows
   const waiting = desk.questions.find(question => [owes, owed].includes(question.shop));
   if (waiting) return { ...side, look: 'undecided', guesses: [waiting.rupees, waiting.claude_read].filter(Boolean) };
   return { ...side, pink: debtIn(desk, owes, owed) };
@@ -127,19 +129,25 @@ const isAboutPaper = text => /^“.*” (settles|does not settle) it\. /.test(te
 
 // What a letter says, in the words of a shopkeeper.
 function sayLetter({ from, to, body }) {
-  if (body.path) return `Does what you owe come back to ${from === body.path[0] ? 'me' : short(body.path[0])}?`;
+  if (body.path) return `Does the money you owe come back to ${from === body.path[0] ? 'me' : short(body.path[0])}?`;
   if (body.rings && !body.rings.length) return 'No. It does not come back.';
-  if (body.rings) return `Yes. It comes back, and ${money(body.rings[0].rupees)} could come off every bill.`;
+  if (body.rings) return sayWayBack(body.rings[0], from, to);
   if (body.we_say) return `No. Our book says ${money(body.we_say)}.`;
   if (body.paper) return `Here is the note your owner signed. ${money(body.bill.rupees)} is right.`;
   if (body.question === 'sign our bill') return `We owe you ${money(body.bill.rupees)}. Will you sign that?`;
   if (body.question) return to === body.ring[0]
-    ? 'The job has come all the way round, back to you.'
+    ? 'Our bill is agreed too. That was the last one in the ring.'
     : `Our bill is agreed. Now agree yours with ${short(nextIn(body.ring, to))}.`;
   if (body.bill) return `Signed. ${short(body.bill.owes)} owes ${short(body.bill.owed)} ${money(body.bill.rupees)}.`;
   return body.receipts.length === 1
     ? 'Here is a receipt. Both of us signed it.'
     : `Here are ${body.receipts.length} receipts, each signed by both shops.`;
+}
+
+// The last shop of a ring owes the first one, so it closes the circle. Every other shop passes the answer on.
+function sayWayBack({ shops, rupees }, from, to) {
+  if (from === shops.at(-1)) return `Yes. We owe ${to === shops[0] ? 'you' : short(shops[0])}. The circle is closed.`;
+  return `Yes, through ${short(nextIn(shops, from))}. ${money(rupees)} could come off every bill.`;
 }
 
 // ---------------------------------------------------------------- the argument over one bill
@@ -190,9 +198,9 @@ function numberWords(quote) {
   return (found ? found[0] : quote).replace(/[.,]+$/, '');
 }
 // Every line of the notes in pieces: the date for the margin, and the exact words that Claude read, marked.
-// If the owner was asked about a line, the words with the number have a ring round them.
-function readNotes(desk, answer) {
-  const asked = desk.read.find(entry => !entry.sure);
+// If the owner was asked about a line (its words are in `quote`), the words with the number have a ring round them.
+function readNotes(desk, answer, quote) {
+  const asked = desk.read.find(entry => entry.quote === quote) || desk.read.find(entry => !entry.sure);
   return desk.notes.trim().split('\n').filter(line => line.trim()).map(line => {
     const [, date, text] = line.match(DATE) || [null, '', line];
     const entry = desk.read.find(one => line.includes(one.quote));
