@@ -209,7 +209,10 @@ def test_real_receipts_for_another_deal_are_refused_but_cost_nothing(agents):
 def test_a_lie_under_another_name_gets_the_liar_nowhere(agents):
     """Kaveri signs its lie with its own key, but writes "Somebody" as the sender, so that nobody can be blamed."""
     kaveri, honest = agents["Kaveri"], agents["Kaveri"].answer
-    lie = lambda letter: write_letter(kaveri.key, "Somebody", letter["from"], {"receipts": [forged(kaveri, *pair) for pair in settle.pairs(RING)]})
+
+    def lie(letter):
+        return write_letter(kaveri.key, "Somebody", letter["from"], {"receipts": [forged(kaveri, *pair) for pair in settle.pairs(RING)]})
+
     kaveri.answer = lambda letter: lie(letter) if letter["body"]["question"] == "agree your bill" else honest(letter)
     assert agents["Meera"].find_ring()["shops"] == ["Meera", "Royal", "Balaji"]
     assert any("says it is from Somebody, not from Kaveri" in entry["text"] for entry in agents["Meera"].diary)
@@ -221,7 +224,10 @@ def test_a_lie_under_another_name_gets_the_liar_nowhere(agents):
 def test_a_cheat_cannot_make_the_shop_before_it_look_like_the_liar(agents, says_from, given):
     """Balaji hands honest Kaveri rubbish, and hopes that Kaveri passes it on to Meera under its own signature."""
     balaji, honest, before = agents["Balaji"], agents["Balaji"].answer, sees(agents, "Meera")
-    lie = lambda letter: write_letter(balaji.key, says_from, letter["from"], {"receipts": given})
+
+    def lie(letter):
+        return write_letter(balaji.key, says_from, letter["from"], {"receipts": given})
+
     balaji.answer = lambda letter: lie(letter) if letter["body"]["question"] == "agree your bill" else honest(letter)
     with pytest.raises(Refused):
         agents["Meera"].find_ring()
