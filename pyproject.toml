@@ -1,0 +1,24 @@
+[project]
+name = "debt-ring"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.25.0",
+    "fastapi>=0.169.1",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pynacl>=1.6.2",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.uv]
+link-mode = "copy"  # on Windows, a folder that OneDrive looks after refuses uv's usual links
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["trust: uses the real rule for strangers"]
