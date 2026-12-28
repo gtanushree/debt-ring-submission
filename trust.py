@@ -3,7 +3,7 @@
 Two shops build a road between them by finishing deals together, as wide as the rupees they cancelled.
 Our trust in a shop is the widest way from us to it, and a way is only as wide as its narrowest road.
 Fake shops can build wide roads to each other, but not one to us, so each of them stays a stranger.
-A shop proven to have lied loses every road it had built, in everyone's eyes.
+A shop proven to have lied has no roads any more, in everyone's eyes, and never builds a new one.
 """
 
 from settings import STRANGER_LIMIT
@@ -12,16 +12,17 @@ from settle import pairs
 
 def roads(story):
     """{the two shops: rupees they have cancelled together}"""
-    width = {}
+    width, liars = {}, proven_liars(story)
     for what, about in list(story.happened):  # a copy, because the story may grow while we read
         if what == "done":
             deal = about
             for road in {frozenset(pair) for pair in pairs(deal["shops"])}:  # a set, so a ring of two shops builds one road, not two
                 width[road] = width.get(road, 0) + deal["rupees"]
-        elif what == "caught":
-            liar = about
-            width = {road: rupees for road, rupees in width.items() if liar not in road}
-    return width
+    return {road: rupees for road, rupees in width.items() if not road & liars}
+
+
+def proven_liars(story):
+    return {about for what, about in list(story.happened) if what == "caught"}
 
 
 def trust_of(me, story):
@@ -41,8 +42,7 @@ def trust_of(me, story):
                     reach[there] = way
                     better = True
 
-    liars = {about for what, about in list(story.happened) if what == "caught"}
-    trust = {}
+    liars, trust = proven_liars(story), {}
     for shop in list(story.slips):
         start = 0 if shop in liars else STRANGER_LIMIT
         if shop != me:

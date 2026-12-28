@@ -249,14 +249,16 @@ def test_the_one_who_asks_cannot_frame_the_one_who_answers(agents):
         royal.ask("Balaji", {"question": "agree your bill", "ring": ["Meera", "Royal", "Balaji"], "receipt": bad})
 
 
-def test_the_same_proof_cannot_be_used_again_later(agents):
+def test_a_bribed_friend_cannot_bring_a_caught_liar_back(agents):
+    """Balaji, whom everybody trusts, signs a big new deal with Kaveri after Kaveri was caught."""
     meera, kaveri = agents["Meera"], agents["Kaveri"]
     proof = write_letter(kaveri.key, "Kaveri", "Meera", {"receipts": [forged(kaveri, "Kaveri", "Balaji")]})
     meera.tell_record("caught", {"letter": proof})
-    finish_deal([meera, kaveri], 1_500, "a fresh start")
+    finish_deal([agents["Balaji"], kaveri], 90_000, "a favour")
+    assert sees(agents, "Meera")["Kaveri"] == sees(agents, "Balaji")["Kaveri"] == sees(agents, "Royal")["Kaveri"] == 0
+    assert "Kaveri" not in agents["Meera"].find_ring()["shops"]
     with pytest.raises(Refused, match="already on the record"):
         meera.tell_record("caught", {"letter": proof})
-    assert sees(agents, "Meera")["Kaveri"] == 1_500
 
 
 @pytest.mark.parametrize("liar", ["Kaveri", "Balaji", "Royal"])

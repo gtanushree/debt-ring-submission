@@ -14,6 +14,7 @@ from book import Book
 from conftest import does_it_come_back, say_yes, state_of
 from keys import Refused, is_signed, is_written_by, load_key, public_half, sign, write_letter
 from owner import Owner
+from settings import LONGEST_LETTER
 from test_ring import STORY, approve_all, left
 from town import FakeShop
 
@@ -413,6 +414,15 @@ def test_a_refused_letter_is_in_the_owners_diary(network, agents):
     assert agents["Meera"].diary[-1]["text"] == "Refused a letter that says it is from Kaveri: the signature does not match the key of Kaveri."
 
 
+def test_a_copied_letter_does_not_work_after_a_restart_either(network, agents):
+    balaji = agents["Balaji"]
+    letter = write_letter(balaji.key, "Balaji", "Meera", does_it_come_back(balaji, ["Balaji", "Meera"]))
+    assert agents["Meera"].answer(letter)
+    for meera in (agents["Meera"], restart(network, "Meera")):
+        with pytest.raises(Refused, match="already used once"):
+            meera.answer(letter)
+
+
 @pytest.mark.parametrize("name", ["x" * 100_000, "\\ud800", "two\\u2028lines", "two\\nlines"])
 def test_a_strangers_rubbish_cannot_break_the_owners_screen_or_a_restart(network, agents, name):
     rubbish = '{"message": {"parts": [{"data": {"from": "%s", "time": NaN, "signature": "00", "body": {}}}]}}' % name
@@ -421,6 +431,15 @@ def test_a_strangers_rubbish_cannot_break_the_owners_screen_or_a_restart(network
     desk = httpx.get(f"{address}/owner/desk", headers={"Owner-Code": "owner-code"})
     assert desk.status_code == 200 and len(desk.text) < 5_000
     assert restart(network, "Meera").diary == agents["Meera"].diary
+
+
+def test_a_huge_letter_is_refused_unread(network, agents):
+    """Three letters of 25 MB once made every press take ten seconds, because the diary kept them."""
+    before = list(agents["Meera"].diary)
+    huge = {"message": {"parts": [{"data": {"from": "Kaveri", "body": {"question": "x" * LONGEST_LETTER}}}]}}
+    assert httpx.post(f"{agents['Meera'].profile['address']}/message:send", json=huge).status_code == 413
+    assert httpx.post(f"{network.record_address}/deal", json={"id": "x" * 2 * LONGEST_LETTER}).status_code == 413
+    assert agents["Meera"].diary == before
 
 
 # Killed in the middle of something

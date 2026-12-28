@@ -40,7 +40,7 @@ class Agent:
         self.diary = files.read_lines(self.diary_file)
         self.met = {}     # the shops our last search came across: each one's profile, and what we trust it with
         self.offers = []  # the rings our last search brought back, best first
-        self.seen = set()
+        self.seen = {entry["letter"]["signature"] for entry in self.diary if entry["letter"]}  # every letter works once, also after a restart
         self.signing, self.writing, self.reading = Lock(), Lock(), Lock()  # each lets one thing happen at a time
 
     def note(self, text, letter=None):
