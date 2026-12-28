@@ -22,6 +22,15 @@ from settings import RECORD_ADDRESS, in_rupees
 from web import new_app, talk
 
 
+class Page(StaticFiles):
+    """The files of the page. The browser must ask each time whether a file is new, so a change shows after one refresh."""
+
+    def file_response(self, *what, **more):
+        reply = super().file_response(*what, **more)
+        reply.headers["Cache-Control"] = "no-cache"
+        return reply
+
+
 def change_one_digit(record):
     """Change the first digit of the newest deal in this copy of the record. Returns the number before and after."""
     deals = [line["body"] for line in record if line["kind"] == "deal"]
@@ -86,8 +95,11 @@ def build(programs, profiles, owner_code, begin_again, memory_file=Path("data/st
 
     @app.get("/story")
     def story():
-        """Everything that happened so far, and in `now` what every desk says at this second."""
-        memory.look("now", None)
+        """Everything that happened so far, and in `now` what every desk says at this second. If the record is dead, `now` is what they said last."""
+        try:
+            memory.look("now", None)
+        except Refused:
+            pass
         return memory.story
 
     @app.get("/record")
@@ -200,5 +212,5 @@ def build(programs, profiles, owner_code, begin_again, memory_file=Path("data/st
         return found
 
     mimetypes.add_type("text/css", ".css")  # on Windows, other programs can change what Python believes here
-    app.mount("/", StaticFiles(directory=Path(__file__).parent / "page", html=True))
+    app.mount("/", Page(directory=Path(__file__).parent / "page", html=True))
     return app

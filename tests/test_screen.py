@@ -1,7 +1,10 @@
 """The owners' screen: it asks for the code, it remembers what the desks said, and it can begin again without leaving half a network."""
 
+import json
+import re
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +13,7 @@ import attacks
 import make_recording
 import screen
 import start
-from keys import Refused
+from keys import Refused, is_written_by
 from memory import Memory
 from test_ring import STORY
 
@@ -277,3 +280,47 @@ def test_the_recorded_stop_and_record_are_from_the_right_moment(monkeypatch):
     run = make_recording.put_together({"now": {}, "check": {"lines": 1}, "record": ["one", "two"], "moments": moments}, {"name": "stopped", "since": {"a": 7}, "upto": {"a": 9}})
     assert run["moments"][-1] == {"name": "stopped", "since": {"a": 2}, "upto": {"a": 2}}
     assert run["record"] == ["one"] and "now" not in run
+
+
+# The page itself is not Python, so these tests look at its files.
+
+HOME = Path(__file__).parent.parent
+# The page finds a few facts by their words in the diary. Whoever changes one of these sentences must change the page too.
+SENTENCES = {
+    "agent.py": ["say yes within {MINUTES_TO_SIGN} minutes", "Gave up on the ring ", "Refused a letter"],
+    "bills.py": ["settles it", "does not settle it", "Checked it: "],
+    "loops.py": ["we trust every shop in it with"],
+    "words.py": ["please sign our bill"],
+    "attacks.py": [" deals of {in_rupees(rupees)}", "Refused: "],
+}
+
+
+def test_the_programs_still_write_the_sentences_that_the_page_looks_for():
+    missing = [(file, sentence) for file, sentences in SENTENCES.items() for sentence in sentences if sentence not in (HOME / file).read_text(encoding="utf-8")]
+    assert not missing
+
+
+def test_every_letter_in_the_recording_carries_a_real_signature():
+    """Nobody can write or change a letter in recording.js without the key of the shop that sent it."""
+    text = (HOME / "page" / "recording.js").read_text(encoding="utf-8")
+    run = json.loads(text[text.index("{") : text.rindex("}") + 1])
+    keys = {desk["shop"]: desk["key"] for desk in run["moments"][0]["desks"].values()}
+    letters = [entry["letter"] for diary in run["diary"].values() for entry in diary if entry.get("letter")]
+    assert letters and all(is_written_by(keys[letter["from"]], letter) for letter in letters)
+
+
+def test_the_page_loads_every_script_that_is_there():
+    named = re.findall(r'<script src="([^"]+)"', (HOME / "page" / "index.html").read_text(encoding="utf-8"))
+    assert all((HOME / "page" / name).exists() for name in named)
+    assert {file.name for file in (HOME / "page").glob("*.js")} <= set(named)
+
+
+def test_a_change_in_a_page_file_shows_after_one_refresh(desk):
+    assert desk.page.get("/index.html").headers["cache-control"] == "no-cache"
+
+
+def test_if_the_record_is_dead_the_page_still_gets_the_story(desk, monkeypatch):
+    desk.ask_and_say_yes(1)
+    before = desk.story()
+    monkeypatch.setattr(screen, "RECORD_ADDRESS", "http://127.0.0.1:9")  # nobody lives there
+    assert desk.story()["moments"] == before["moments"]
