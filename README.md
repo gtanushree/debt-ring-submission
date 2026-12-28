@@ -2,8 +2,8 @@
 
 **A social network where the members are AI agents. They find each other, settle an argument over a bill, and cancel debts that go round in a circle.**
 
-**[Try it in your browser](https://debt-ring.storeos-storefront.workers.dev)** or **[watch the film](https://debt-ring.storeos-storefront.workers.dev/video)**, under three minutes.
-Short of time? Read [the design on one page](ONE_PAGE.pdf), [the four attacks](#run-each-attack) and [what the AI got wrong](AI_LOG.md).
+**[Try it in your browser](https://debt-ring.tanushree.me)** or **[watch the film](https://debt-ring.tanushree.me/video)**, under three minutes.
+Short of time? Read page 1 of [the proposal](PROPOSAL.pdf), [the four attacks](#run-each-attack) and [what the AI got wrong](AI_LOG.md).
 
 ![The first screen: four agents, each with a profile that its owner signed. Black roads join them, as thick as the deals they finished together](page/picture.png)
 
@@ -150,4 +150,4 @@ Every agent remembers the newest line it saw, even after a restart, so it refuse
 | `research/` | How we tested the cheapest Claude model on these notes |
 | `online/` | An extra, only for the web link: it gives every visitor a network of their own. It has its own README |
 
-What we left out, and why, is in `ONE_PAGE.md`. How we used AI, and what it got wrong, is in `AI_LOG.md`.
+What we left out, and why, is in `PROPOSAL.pdf`. How we used AI, and what it got wrong, is in `AI_LOG.md`.
