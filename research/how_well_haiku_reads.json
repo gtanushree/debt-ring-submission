@@ -1,0 +1,291 @@
+{
+  "notes": [
+    {
+      "shop": "Balaji Packaging",
+      "line": "18 nov kaveri fabrics ko cartons diye - 45000 baki hai unka",
+      "found": 10,
+      "claude_read": [
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000
+      ],
+      "our_code_read": [
+        45000
+      ],
+      "change": [
+        "they_owe_more"
+      ]
+    },
+    {
+      "shop": "Balaji Packaging",
+      "line": "21 nov meera garments se staff uniform liya, 60 hazaar dena hai",
+      "found": 10,
+      "claude_read": [
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000
+      ],
+      "our_code_read": [
+        60000
+      ],
+      "change": [
+        "i_owe_more"
+      ]
+    },
+    {
+      "shop": "Balaji Packaging",
+      "line": "22 nov royal traders ko cartons diye - 58000 baki, naya customer",
+      "found": 10,
+      "claude_read": [
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000
+      ],
+      "our_code_read": [
+        58000
+      ],
+      "change": [
+        "they_owe_more"
+      ]
+    },
+    {
+      "shop": "Kaveri Fabrics",
+      "line": "12/11 Meera Garments ko cotton 40 thaan - 50,000/- udhaar",
+      "found": 10,
+      "claude_read": [
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000
+      ],
+      "our_code_read": [
+        50000
+      ],
+      "change": [
+        "they_owe_more"
+      ]
+    },
+    {
+      "shop": "Kaveri Fabrics",
+      "line": "18/11 Balaji Packaging se cartons liye, 45 hazaar dena hai",
+      "found": 10,
+      "claude_read": [
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000,
+        45000
+      ],
+      "our_code_read": [
+        45000
+      ],
+      "change": [
+        "i_owe_more"
+      ]
+    },
+    {
+      "shop": "Meera Garments",
+      "line": "12 Nov  kaveri se cloth aaya, 50k ka bill. cotton 40 thaan",
+      "found": 10,
+      "claude_read": [
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000
+      ],
+      "our_code_read": [
+        50000
+      ],
+      "change": [
+        "i_owe_more"
+      ]
+    },
+    {
+      "shop": "Meera Garments",
+      "line": "19 Nov  8 hazaar ka maal wapas bheja kaveri ko, colour utar raha tha. unka ladka sign karke le gaya",
+      "found": 10,
+      "claude_read": [
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000
+      ],
+      "our_code_read": [
+        8000
+      ],
+      "change": [
+        "i_owe_less"
+      ]
+    },
+    {
+      "shop": "Meera Garments",
+      "line": "21 Nov  balaji ko uniforms diye, saath hazaar. bola agle mahine dega",
+      "found": 10,
+      "claude_read": [
+        7000,
+        7000,
+        7000,
+        7000,
+        7000,
+        7000,
+        7000,
+        7000,
+        70000,
+        60000
+      ],
+      "our_code_read": [
+        60000
+      ],
+      "change": [
+        "they_owe_more"
+      ]
+    },
+    {
+      "shop": "Meera Garments",
+      "line": "23 Nov  royal traders se button zip aur astar, 55,000 udhaar. naya supplier",
+      "found": 10,
+      "claude_read": [
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000
+      ],
+      "our_code_read": [
+        55000
+      ],
+      "change": [
+        "i_owe_more"
+      ]
+    },
+    {
+      "shop": "Royal Traders",
+      "line": "22/11 Balaji Packaging se cartons liye, 58,000 dena hai",
+      "found": 10,
+      "claude_read": [
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000,
+        58000
+      ],
+      "our_code_read": [
+        58000
+      ],
+      "change": [
+        "i_owe_more"
+      ]
+    },
+    {
+      "shop": "Royal Traders",
+      "line": "23/11 Meera Garments ko button zip astar diya - 55,000 baki",
+      "found": 10,
+      "claude_read": [
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000,
+        55000
+      ],
+      "our_code_read": [
+        55000
+      ],
+      "change": [
+        "they_owe_more"
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "paper": "Transport slip, 12 Nov. Kaveri Fabrics to Meera Garments. 40 thaan cotton. Received ok.",
+      "settles_it": 0,
+      "reasons": [
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The transport slip only records 40 thaan cotton, not any bill change.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is only a transport slip and does not explain the bill gap.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is only a transport slip and does not explain the 8000 rupee gap.",
+        "The paper is a transport slip and does not explain the 8000 rupee gap."
+      ]
+    },
+    {
+      "paper": "Return note, 19 Nov. Meera Garments ne 8 hazaar ka maal wapas kiya, colour utar raha tha. Ab 42,000 baki. Received by Kaveri Fabrics.",
+      "settles_it": 10,
+      "reasons": [
+        "Goods returned for running colour, worth 8000, so the balance fell to 42000.",
+        "Meera returned goods worth 8000 because the colour was bleeding.",
+        "Meera returned goods worth 8000 because colour was bleeding, so the bill fell.",
+        "Meera Garments returned goods because the colour was fading, so the bill dropped.",
+        "Meera Garments returned goods worth 8000 rupees because their colour was fading.",
+        "Meera returned goods worth 8000 because the colour was running.",
+        "Meera returned 8000 worth of goods with running colour, leaving 42000 due.",
+        "Meera returned goods worth 8000 rupees because the colour was fading.",
+        "Meera returned goods worth 8000 rupees because the colour was fading.",
+        "Meera returned goods worth 8000 rupees because the colour was fading."
+      ]
+    }
+  ]
+}
