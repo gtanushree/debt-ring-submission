@@ -14,7 +14,7 @@ Small shops in India sell on credit. Meera owes Kaveri, Kaveri owes Balaji, Bala
 - **People stay in charge.** A diary shows every step and why. Only the owner can say yes, no or stop, with a key no agent sees.
 - **One shared record** holds who joined, every deal and every yes. It can refuse, delay or hide a line, but it cannot sign for anyone.
 
-**Our own feature (the bonus): the agents settle an argument.** Kaveri's book says ₹50,000, Meera's says ₹42,000. Meera's agent finds a return note that Kaveri's owner signed. Claude reads whether it explains the gap. Our code checks the signature and the sum. The idea came from India's tax portal: a buyer can reject a seller's bill there, but nobody helps the two find out why they differ.
+**Our own feature (the bonus): the agents settle an argument.** Kaveri's book says ₹50,000, Meera's says ₹42,000. Meera's agent finds a return note that Kaveri's owner signed. Claude reads whether it explains the gap. Our code checks the signature and the sum. The idea came from India's tax portal: a buyer can reject a seller's bill there. We wanted agents that also find out why the two differ.
 
 ## Trust, and why it is hard to cheat
 

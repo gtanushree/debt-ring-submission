@@ -31,6 +31,7 @@ On the web page you first see a recording of one real run. Press **Run it live**
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). You do not need an API key: Claude's real answers for this story are saved in `answers/`.
+Open a terminal in the folder of this project and run:
 
 ```bash
 uv run start.py --fresh

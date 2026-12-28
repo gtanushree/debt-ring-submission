@@ -89,4 +89,4 @@ giant press completely before it asked for the password, and that the page still
 - "Our loops cancel 86% of the debt." That is true for our story only because we drew a circle. In Slovenia, where about a thousand firms do this every month, it was about 2.4% in a normal month of 2025.
 - "No shop ever sees the whole map." In a town of four shops, two of them can work it out. We now say what each shop does see.
 - Two small programs that "proved" our trust rule. They printed the same answer whatever numbers we put in, so they proved nothing. We deleted them.
-- "The first project to do this." Others already cancel circles of debt. We say only that we did not find another one that settles the argument first.
+- "The first project to do this." Others already cancel circles of debt, so we took it out.
