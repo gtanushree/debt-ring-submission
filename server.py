@@ -10,11 +10,12 @@ import reader
 from a2a_format import a2a_card, in_a2a_format, letter_inside
 from agent import QUESTIONS, Agent
 from keys import Refused
+from settings import LONGEST_LETTER
 from web import new_app, serve
 
 
 def build(agent, owner_code):
-    app = new_app(agent.name)
+    app = new_app(agent.name, max_body_size=LONGEST_LETTER)
 
     # For other agents
 

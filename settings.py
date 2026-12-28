@@ -15,6 +15,7 @@ MINUTES_TO_SIGN = 10      # a deal that is not fully signed by then is dead
 DAYS_A_SLIP_LASTS = 30    # after that the agent may do nothing until its owner signs again
 
 LETTER_IS_FRESH_FOR = 30  # seconds; older letters are refused
+LONGEST_LETTER = 50_000   # bytes; ours have about 1,500. A longer one is refused unread, or a stranger could fill our diary
 SECONDS_TO_ANSWER = 30    # how long we wait for an agent, which may be waiting for others
 SECONDS_TO_SEARCH = MOST_SHOPS_IN_A_RING + 1  # then we choose. Each shop further along gets a second less, so its answer is back in time
 

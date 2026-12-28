@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 import files
 import settle
 from keys import Refused, as_bytes, fingerprint, is_signed, open_letter
-from settings import MINUTES_TO_SIGN
+from settings import LONGEST_LETTER, MINUTES_TO_SIGN
 from web import new_app, serve
 
 
@@ -103,7 +103,7 @@ class Record:
 
 
 def build(record):
-    app = new_app("the record")
+    app = new_app("the record", max_body_size=2 * LONGEST_LETTER)  # a whole letter that proves a lie must fit in
     actions = {"slip": record.add_slip, "deal": record.open_deal, "answer": record.add_answer, "caught": record.add_proof}
 
     @app.get("/open")
