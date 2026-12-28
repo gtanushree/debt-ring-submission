@@ -1,0 +1,7 @@
+{
+  "name": "Balaji Packaging",
+  "owner": "Anita",
+  "sells": "cartons",
+  "address": "http://127.0.0.1:8003",
+  "may_cancel_up_to": 100000
+}

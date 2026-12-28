@@ -1,0 +1,7 @@
+{
+  "name": "Meera Garments",
+  "owner": "Meera",
+  "sells": "uniforms and shirts",
+  "address": "http://127.0.0.1:8001",
+  "may_cancel_up_to": 100000
+}

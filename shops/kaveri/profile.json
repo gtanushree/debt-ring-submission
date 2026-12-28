@@ -1,0 +1,7 @@
+{
+  "name": "Kaveri Fabrics",
+  "owner": "Suresh",
+  "sells": "cotton cloth",
+  "address": "http://127.0.0.1:8002",
+  "may_cancel_up_to": 100000
+}

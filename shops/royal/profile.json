@@ -1,0 +1,7 @@
+{
+  "name": "Royal Traders",
+  "owner": "Farhan",
+  "sells": "buttons, zips and lining",
+  "address": "http://127.0.0.1:8004",
+  "may_cancel_up_to": 100000
+}
