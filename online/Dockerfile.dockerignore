@@ -1,0 +1,12 @@
+# Nothing goes into the container, except what is named here. So no .env, no data and no film can slip in.
+*
+!*.py
+!pyproject.toml
+!uv.lock
+!answers
+!page
+!shops
+!online/door.py
+**/.*
+**/__pycache__
+**/*.mp4

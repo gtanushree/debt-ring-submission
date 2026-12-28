@@ -1,0 +1,5 @@
+# Made by the commands in README.md, and only for this computer.
+public/
+films.json
+.dev.vars
+.wrangler/
