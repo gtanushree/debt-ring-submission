@@ -3,7 +3,8 @@
     uv run attacks.py                  all four
     uv run attacks.py bad-work         or impersonation, fake-reviews, bribed-friend
 
-No answer and no number here is written in advance: each one is what the town really said and did.
+We choose the debts and how big each attack is. No answer and no result is written in advance:
+each one is what the town really said and did.
 """
 
 import sys
@@ -132,7 +133,8 @@ BUTTONS = {  # what is written on the four buttons of the page
 def run(name):
     """Run one attack in a fresh town. The terminal and the screen both show exactly this report."""
     began = time.time()
-    with tempfile.TemporaryDirectory() as folder:
+    # An agent may still be writing its last line when we clean up. A file left behind is no reason to fail.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         town = open_town(folder)
         try:
             before = Story(town.record.lines)
